@@ -2,6 +2,26 @@ apiVersion: v1
 entries:
   crusoe-csi-driver:
   - apiVersion: v2
+    appVersion: v0.4.26
+    created: "2026-12-17T16:20:33.768823724Z"
+    description: A Helm chart for the Crusoe Cloud CSI Driver
+    digest: 513e0f3f56405beb771febb9e55f5b3fdf365e5e5ff3e2627a1dfb4298a134b9
+    home: https://github.com/crusoecloud/crusoe-csi-driver
+    keywords:
+    - crusoe
+    - csi
+    kubeVersion: '>=1.17.0-0'
+    maintainers:
+    - name: Crusoe Cloud
+      url: https://github.com/crusoecloud/crusoe-csi-driver/
+    name: crusoe-csi-driver
+    sources:
+    - https://github.com/crusoecloud/crusoe-csi-driver
+    type: application
+    urls:
+    - https://github.com/crusoecloud/crusoe-csi-driver-helm-charts/releases/download/crusoe-csi-driver-0.10.31/crusoe-csi-driver-0.10.31.tgz
+    version: 0.10.31
+  - apiVersion: v2
     appVersion: v0.4.24
     created: "2026-11-20T19:25:29.015497399Z"
     description: A Helm chart for the Crusoe Cloud CSI Driver
@@ -941,4 +961,4 @@ entries:
     urls:
     - https://github.com/crusoecloud/crusoe-csi-driver-helm-charts/releases/download/crusoe-csi-driver-0.0.2/crusoe-csi-driver-0.0.2.tgz
     version: 0.0.2
-generated: "2026-11-20T19:25:29.016299404Z"
+generated: "2026-12-17T16:20:33.769146005Z"
