@@ -37,7 +37,8 @@ code_intelligence:
 # changes with no automated validation. This covers the cheap half: helm lint plus
 # a set of render assertions. See hack/test-storageclass-render.sh,
 # hack/test-node-env-render.sh, hack/test-nfs-lock-render.sh,
-# hack/test-driver-image-render.sh and hack/test-sidecar-timeout-render.sh.
+# hack/test-driver-image-render.sh, hack/test-sidecar-timeout-render.sh and
+# hack/test-iam-service-account-render.sh.
 test_charts:
   image:
     name: alpine/helm:3.14.4
@@ -51,6 +52,7 @@ test_charts:
     - bash hack/test-nfs-lock-render.sh
     - bash hack/test-driver-image-render.sh
     - bash hack/test-sidecar-timeout-render.sh
+    - bash hack/test-iam-service-account-render.sh
   rules:
     - if: '$CI_MERGE_REQUEST_ID'
       changes: &chart-changes

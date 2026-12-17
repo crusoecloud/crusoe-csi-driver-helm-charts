@@ -95,6 +95,33 @@ Usage: include "crusoe-csi-driver.proxy-env" $.Values.crusoe | nindent <N>
 {{- end -}}
 
 {{/*
+Render the Crusoe IAM service account env vars (CRUSOE_CLIENT_ID, CRUSOE_CLIENT_SECRET,
+CRUSOE_TOKEN_URL, CRUSOE_AUDIENCE) for the crusoe-csi-driver container. Each one reads its key
+from the crusoeApiKeys Secret with optional: true, so a Secret that holds only the HMAC keys
+still starts the pod and the driver authenticates with the HMAC keys alone. A key path set to
+"" (or absent, as in values stored before these keys existed) leaves that env var out.
+Not to be confused with the Kubernetes ServiceAccount the pods run as.
+Usage: include "crusoe-csi-driver.iam-service-account-env" $.Values.crusoe | nindent <N>
+*/}}
+{{- define "crusoe-csi-driver.iam-service-account-env" -}}
+{{- $keys := .secrets.crusoeApiKeys }}
+{{- range $env := list
+      (list "CRUSOE_CLIENT_ID" $keys.clientIdPath)
+      (list "CRUSOE_CLIENT_SECRET" $keys.clientSecretPath)
+      (list "CRUSOE_TOKEN_URL" $keys.tokenUrlPath)
+      (list "CRUSOE_AUDIENCE" $keys.audiencePath) }}
+{{- with index $env 1 }}
+- name: {{ index $env 0 }}
+  valueFrom:
+    secretKeyRef:
+      name: {{ $keys.secretName }}
+      key: {{ . }}
+      optional: true
+{{- end }}
+{{- end }}
+{{- end -}}
+
+{{/*
 Render a container image reference.
 Resolution order:
   1. global.imageRegistry  — redirects all images to a single private registry

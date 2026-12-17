@@ -51,6 +51,27 @@ By default, the driver will use the `crusoe-api-keys` secret.
 The name of the secret as well as the name of the Secret keys that contain the access and secret keys
 may be changed in the `secrets` section of the `values.yaml` file.
 
+#### Crusoe IAM service account (optional)
+
+The same secret may also hold the credentials of a Crusoe IAM service account. Driver `v0.4.26` and later
+then authenticate with the service account first, and use the access and secret keys only if the service
+account is rejected. If the auth server is unreachable, requests fail rather than switching to the access and
+secret keys. Driver versions before `v0.4.26` ignore these keys.
+
+| Secret key | Value path in `crusoe.secrets.crusoeApiKeys` | Description |
+|---|---|---|
+| `CRUSOE_CLIENT_ID` | `clientIdPath` | Client ID of the service account. |
+| `CRUSOE_CLIENT_SECRET` | `clientSecretPath` | Client secret of the service account. |
+| `CRUSOE_TOKEN_URL` | `tokenUrlPath` | Token endpoint. Defaults to production when absent. |
+| `CRUSOE_AUDIENCE` | `audiencePath` | Audience requested with the token. Defaults to production when absent. |
+
+All four keys are optional: if the secret does not contain one, the pods still start without it. The access
+and secret keys are optional too, so a secret that holds only the service account keys also starts the pods,
+on driver `v0.4.26` and later. A driver that finds neither exits at startup. Outside
+production, set both `CRUSOE_TOKEN_URL` and `CRUSOE_AUDIENCE`, because neither can be derived from the API
+endpoint. To leave a key out entirely, set its value path to `""`. These are not related to the Kubernetes
+ServiceAccount the driver pods run as (`serviceAccount.*`).
+
 ### Helm
 
 [Helm](https://helm.sh) must be installed to use the charts.  Please refer to

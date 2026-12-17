@@ -79,11 +79,14 @@ spec:
                 secretKeyRef:
                   name: {{$.Values.crusoe.secrets.crusoeApiKeys.secretName}}
                   key: {{$.Values.crusoe.secrets.crusoeApiKeys.accessKeyPath}}
+                  optional: true
             - name: CRUSOE_SECRET_KEY
               valueFrom:
                 secretKeyRef:
                   name: {{$.Values.crusoe.secrets.crusoeApiKeys.secretName}}
                   key: {{$.Values.crusoe.secrets.crusoeApiKeys.secretKeyPath}}
+                  optional: true
+            {{- include "crusoe-csi-driver.iam-service-account-env" $.Values.crusoe | trim | nindent 12 }}
             {{ include "crusoe-csi-driver.proxy-env" $.Values.crusoe | nindent 12 }}
           volumeMounts:
             - name: socket-dir

@@ -100,11 +100,21 @@ crusoe:
   secrets:
     crusoeApiKeys:
       # The Crusoe CSI Driver requires access to the Crusoe API in order to manage and mount Crusoe Storage Disks.
-      # It is expected that the secret will contain two keys at accessKeyPath and secretKeyPath containing
-      # the base64 encoded access key and secret key respectively.
+      # The secret holds the access key and secret key at accessKeyPath and secretKeyPath, the IAM service
+      # account below, or both. Every key is optional, so the pods start with whichever credentials the
+      # secret holds; a driver that finds no credentials at all exits at startup with an error.
       secretName: "crusoe-secrets"
       accessKeyPath: "CRUSOE_ACCESS_KEY"
       secretKeyPath: "CRUSOE_SECRET_KEY"
+      # Optional Crusoe IAM service account credentials, read from the same secret. A driver that
+      # supports them authenticates with the service account first and falls back to the access and
+      # secret keys above only if the API rejects the service account. Each key is optional: if the
+      # secret does not contain it, the pods still start. Set a path to "" to not pass that key.
+      # tokenUrlPath and audiencePath default to production when absent, so set both outside production.
+      clientIdPath: "CRUSOE_CLIENT_ID"
+      clientSecretPath: "CRUSOE_CLIENT_SECRET"
+      tokenUrlPath: "CRUSOE_TOKEN_URL"
+      audiencePath: "CRUSOE_AUDIENCE"
   api:
     # Specify the Crusoe API endpoint to use directly.
     #endpoint: "https://api.crusoecloud.com/v1alpha5"
@@ -144,7 +154,7 @@ controller:
     image:
       registry: ghcr.io/crusoecloud
       repository: crusoe-csi-driver
-      tag: "v0.4.24"
+      tag: "v0.4.26"
       imagePullSecrets: [ ]
       imagePullPolicy: IfNotPresent
     resources:
@@ -209,7 +219,7 @@ node:
     image:
       registry: ghcr.io/crusoecloud
       repository: crusoe-csi-driver
-      tag: "v0.4.24"
+      tag: "v0.4.26"
       imagePullSecrets: [ ]
       imagePullPolicy: IfNotPresent
     resources:

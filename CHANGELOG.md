@@ -1,3 +1,18 @@
+## v0.10.31
+
+* The `fs` and `ssd` controller Deployments and node DaemonSets now pass the Crusoe IAM service account credentials `CRUSOE_CLIENT_ID`, `CRUSOE_CLIENT_SECRET`, `CRUSOE_TOKEN_URL` and `CRUSOE_AUDIENCE` to the driver, read from the same secret as the access and secret keys. Each key is optional, so a secret that holds only the access and secret keys starts the pods as before. See "Crusoe IAM service account" in the README.
+* Bump crusoe-csi-driver to `v0.4.26`, which authenticates with the service account when `CRUSOE_CLIENT_ID` is set and uses the access and secret keys only if the service account is rejected. If the auth server is unreachable, requests fail and the driver asks for a token again after 30 seconds, rather than switching to the access and secret keys. Without `CRUSOE_CLIENT_ID` the driver uses the access and secret keys as before. Earlier driver versions ignore the service account variables.
+* `CRUSOE_ACCESS_KEY` and `CRUSOE_SECRET_KEY` are now optional as well. A secret that holds only the service account keys starts the pods, so the access and secret keys can later be removed from the secret without the pods failing with `CreateContainerConfigError`. Remove them only once every `fs` and `ssd` pod runs `v0.4.26` or later: earlier versions need the access and secret keys and fail at startup without them.
+* New values `crusoe.secrets.crusoeApiKeys.clientIdPath`, `clientSecretPath`, `tokenUrlPath` and `audiencePath` (defaults `CRUSOE_CLIENT_ID`, `CRUSOE_CLIENT_SECRET`, `CRUSOE_TOKEN_URL`, `CRUSOE_AUDIENCE`) name the secret keys. Setting one to `""` leaves that variable out.
+
+### Upgrade Instructions
+
+* Update repositories: `helm repo update`
+* Update chart: `helm upgrade crusoe-csi-driver <repo alias>/crusoe-csi-driver --version 0.10.31 -n crusoe-system --reset-then-reuse-values`
+    * `--reset-then-reuse-values` (Helm 3.14 and later) preserves the existing driver configuration (project ID, API keys, NFS settings) without carrying the previous chart's defaults forward. On older Helm, save and re-supply values with `helm get values crusoe-csi-driver -n crusoe-system > values.yaml` (no `--all`) and pass `-f values.yaml`. With `--reuse-values` neither the new variables nor the `v0.4.26` image are applied, because the stored values predate them.
+* The `fs` and `ssd` controller pods and node DaemonSet pods restart on upgrade to pick up the new image and environment. Existing NFS mounts and attached persistent disks are unaffected.
+* No topology-label changes.
+
 ## v0.10.30
 
 * The controller sidecars (`csi-attacher`, `csi-provisioner`, `csi-resizer`) now wait up to 6 minutes for each driver call, set with `--timeout`. They used to use their built-in defaults (15 seconds for the attacher, 10 seconds for the provisioner and the resizer), while the driver waits up to 5 minutes for the Crusoe API operation behind each call. When an operation took longer than the sidecar's timeout, the sidecar cancelled the call, and the PVC showed `DeadlineExceeded` instead of the reason the operation failed, or kept retrying a create that was still running.
